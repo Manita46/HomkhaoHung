@@ -21,7 +21,7 @@ export default function Dashboard() {
       <h1 className="text-4xl font-bold mb-6 text-gray-800"> Admin Dashboard</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* ✅ Total Products */}
+        {/* Total Products */}
         <div className="bg-white shadow-lg p-6 rounded-lg flex items-center justify-between border-l-8 border-green-400 transform hover:scale-105 transition duration-300">
           <div>
             <h2 className="text-xl font-bold text-gray-700">Total Products</h2>
@@ -30,7 +30,7 @@ export default function Dashboard() {
           <FaBoxOpen className="text-green-400 text-5xl" />
         </div>
 
-        {/* ✅ Total Orders */}
+        {/* Total Orders */}
         <div className="bg-white shadow-lg p-6 rounded-lg flex items-center justify-between border-l-8 border-blue-400 transform hover:scale-105 transition duration-300">
           <div>
             <h2 className="text-xl font-bold text-gray-700">Total Orders</h2>

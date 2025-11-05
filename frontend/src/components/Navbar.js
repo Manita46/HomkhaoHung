@@ -5,45 +5,52 @@ import { FaShoppingCart } from 'react-icons/fa';
 import { MdRamenDining } from "react-icons/md";
 import { useCart } from '@/context/CartContext';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 
 export default function Navbar() {
-  const [user, setUser] = useState(null);
-  const router = useRouter();
-
   const { cartCount } = useCart();
-  const [isClient, setIsClient] = useState(false);
-  const storedUser = localStorage.getItem('user');
-  const storedRole = localStorage.getItem('role');
+  const router = useRouter();
+  const pathname = usePathname(); 
 
-  useEffect(() => {
-    setIsClient(true);
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
 
-
-    if (storedUser && storedUser !== "undefined") {
-      try {
-        const parsedUser = JSON.parse(storedUser);
-        if (storedRole) {
-          parsedUser.role = storedRole;
-        }
-        setUser(parsedUser);
-      } catch (error) {
-        console.error("❌ Error parsing user JSON:", error);
-        setUser(null);
-      }
-    } else {
+  const syncUser = () => {
+    try {
+      const rawUser = localStorage.getItem('user');
+      const rawRole = localStorage.getItem('role');
+      const parsed = rawUser && rawUser !== 'undefined' ? JSON.parse(rawUser) : null;
+      if (parsed && rawRole) parsed.role = rawRole.toUpperCase(); // ADMIN/USER
+      setUser(parsed);
+    } catch (e) {
+      console.error('❌ Error parsing user JSON:', e);
       setUser(null);
     }
-  }, []);
+  };
+
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+      syncUser();
+      setReady(true);
+    }, []);
+
+    useEffect(() => {
+      if (!ready) return;
+      syncUser();
+    }, [pathname, ready]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('role');
     setUser(null);
-    window.location.href = "/";
+    router.replace('/');
   };
+
+  if (!ready) return null;
+
+  const displayName = user?.name;
 
   return (
     <nav className="fixed top-0 left-0 w-full bg-white/70 backdrop-blur-md shadow-md z-50">
@@ -64,20 +71,20 @@ export default function Navbar() {
           <Link href="/about" className="hover:text-gray-800">About</Link>
           <Link href="/contact" className="hover:text-gray-800">Contact</Link>
 
-          {/* แสดง "My Orders" เฉพาะลูกค้า (ไม่ใช่แอดมิน) */}
-          {user && storedRole !== 'admin' && (
+          {/* แสดง "My Orders" เฉพาะลูกค้า */}
+          {user && user?.role !== 'ADMIN' && (
             <Link href="/orders" className="hover:text-gray-800">My Orders</Link>
           )}
 
-          {/* แสดง "Dashboard" ถ้าเป็นแอดมิน */}
-          {user && storedRole === 'admin' && (
+          {/* แสดง "Dashboard" แอดมิน */}
+          {user && user?.role === 'ADMIN' && (
             <Link href="/admin/dashboard" className="hover:text-gray-800">Dashboard</Link>
           )}
         </div>
 
         {/* Right Section: User & Cart */}
         <div className="flex items-center space-x-6">
-          {storedRole === 'admin' ? (
+          {user?.role === 'ADMIN' ? (
             <div className="flex items-center space-x-4">
               <span className="font-semibold text-yellow-600">Admin</span>
               <button
@@ -89,7 +96,7 @@ export default function Navbar() {
             </div>
           ) : user ? (
             <div className="flex items-center space-x-4">
-              <span className="font-semibold text-gray-700">{user.name}</span>
+              <span className="font-semibold text-gray-700">{displayName}</span>
               <button
                 onClick={handleLogout}
                 className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition"
@@ -106,8 +113,8 @@ export default function Navbar() {
             </Link>
           )}
 
-          {/* Cart Icon - Only show for non-admin users */}
-          {(!user || storedRole !== 'admin') && (
+          {/* Cart (ไม่แสดงให้แอดมิน) */}
+          {(!user || user?.role !== 'ADMIN') && (
             <Link href="/cart" className="relative text-gray-800 hover:text-gray-600">
               <FaShoppingCart size={24} aria-label="Shopping Cart" />
               {cartCount > 0 && (

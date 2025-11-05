@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaExclamationCircle, FaSpinner } from "react-icons/fa";
 
@@ -10,6 +10,12 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+        const role = (localStorage.getItem('role') || '').toUpperCase();
+        if (role === 'ADMIN') router.replace('/admin/dashboard');
+        else if (role === 'USER') router.replace('/orders');
+      }, [router]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -26,21 +32,23 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (response.ok) {
-        console.log("✅ Login Success:", data);
-        // บันทึก Token & Role ใน Local Storage
+        console.log("Login Success:", data);
         localStorage.setItem('token', data.token);
-        localStorage.setItem('role', data.role);
+        localStorage.setItem('role', data.user?.role || data.role);
         localStorage.setItem('user', JSON.stringify(data.user));
 
-        if (data.role === 'admin') {
-          router.push('/admin/dashboard');
+        const role = (data.user?.role || data.role || '').toUpperCase();
+
+        if (data.role === 'ADMIN') {
+          router.replace('/admin/dashboard');
         } else {
-          router.push('/orders');
+          router.replace('/orders');
         }
-        setTimeout(() => window.location.reload(), 500);
+        // setTimeout(() => window.location.reload(), 500);
       } else {
         setError('❌ Invalid email or password');
       }
+      return;
     } catch (error) {
       console.error("❌ Error logging in:", error);
       setError('❌ Server error. Please try again later.');
@@ -50,14 +58,11 @@ export default function LoginPage() {
 
   return (
     <div className="relative h-screen flex items-center justify-center bg-gray-900 bg-opacity-50">
-      {/* 🔥 พื้นหลังเบลอ */}
       <div className="absolute inset-0 bg-[url('/images/background.jpg')] bg-cover bg-center filter blur-md opacity-30"></div>
 
-      {/* 📌 กล่อง Login */}
       <div className="relative z-10 bg-white p-8 rounded-lg shadow-lg w-full max-w-sm">
         <h2 className="text-2xl font-bold text-gray-800 text-center mb-6">Login</h2>
 
-        {/* 🚨 แสดง Error Message */}
         {error && (
           <div className="flex items-center text-red-500 text-sm bg-red-100 border border-red-400 p-3 rounded-lg mb-4">
             <FaExclamationCircle className="mr-2" /> {error}
@@ -65,7 +70,7 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleLogin} className="flex flex-col space-y-4">
-          {/* 🔐 Email */}
+
           <div>
             <label className="block text-gray-700">Email</label>
             <input
@@ -77,7 +82,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* 🔐 Password */}
           <div>
             <label className="block text-gray-700">Password</label>
             <input
@@ -89,7 +93,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* 🔥 ปุ่ม Login */}
           <button
             type="submit"
             disabled={loading}
@@ -99,7 +102,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* 📌 ปุ่มไปหน้า Register */}
         <div className="text-center mt-4">
           <span className="text-sm text-gray-500">Don't have an account?</span>
           <a href="/register" className="ml-1 text-sm text-[#d4a373] font-bold hover:text-[#b08968]">
