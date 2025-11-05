@@ -6,7 +6,7 @@ const moment = require('moment-timezone');
 // ✅ เพิ่มคำสั่งซื้อใหม่
 router.post('/', async (req, res) => {
     try {
-        // console.log("📥 Received order data:", JSON.stringify(req.body, null, 2));
+        // console.log(" Received order data:", JSON.stringify(req.body, null, 2));
 
         const { userId, customerName, phone, address, totalPrice, status, paymentMethod, orderItems, deliveryMethod } = req.body;
         console.log(userId, customerName, phone, address, totalPrice, status, paymentMethod, orderItems, deliveryMethod);
@@ -23,7 +23,7 @@ router.post('/', async (req, res) => {
 
         const newOrder = await prisma.order.create({
             data: {
-                user: { connect: { id: Number(userId) } },  // ✅ เชื่อมต่อกับ user โดยใช้ `connect`
+                user: { connect: { id: Number(userId) } },  // เชื่อมต่อกับ user โดยใช้ `connect`
                 customerName: customerName || "Guest",
                 phone: phone || "N/A",
                 address: address || "N/A",

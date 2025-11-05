@@ -1,42 +1,48 @@
+'use client';
 require("dotenv").config();
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const {prisma} = require('../utils') // Prisma Client
+const {prisma} = require('../utils');
 
 const router = express.Router();
-const { ADMIN_EMAIL, ADMIN_PASSWORD, SECRET_KEY } = process.env;
+const { SECRET_KEY } = process.env;
 
-// ✅ API Login รองรับทั้งแอดมินและลูกค้า
+// API Login รองรับทั้งแอดมินและลูกค้า
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // ✅ ตรวจสอบว่าเป็นแอดมินหรือไม่
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-            const token = jwt.sign({ email, role: "admin" }, SECRET_KEY, { expiresIn: "1h" });
-            return res.json({ token, role: "admin", message: "✅ Admin login successful" });
-        }
+        const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, email: true, password: true, role: true, name: true }
+    });
 
-        // ✅ ตรวจสอบว่ามีลูกค้าคนนี้อยู่ในฐานข้อมูลหรือไม่
-        const user = await prisma.user.findUnique({ where: { email } });
-
-        if (!user || user.password !== password) {
-            return res.status(401).json({ error: "❌ Invalid email or password" });
-        }
-
-        // ✅ ออก Token ให้ลูกค้า
-        const token = jwt.sign({ id: user.id, email: user.email, role: "customer" }, SECRET_KEY, {
-            expiresIn: "1h",
-        });
-
-        res.json({ token, role: "customer", user, message: "✅ Customer login successful" });
-    } catch (error) {
-        console.error("Error during login:", error);
-        res.status(500).json({ error: "Internal Server Error" });
+    if (!user || user.password !== password) {
+      return res.status(401).json({ error: "❌ Invalid email or password" });
     }
+
+    const role = user.role; 
+
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role }, 
+      SECRET_KEY,
+      { expiresIn: "1h" }
+    );
+
+    res.json({
+      message: `✅ ${role === 'ADMIN' ? 'Admin' : 'Customer'} login successful`,
+      token,
+      role,   
+      user
+    });
+
+  } catch (err) {
+    console.error("Error during login:", err);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
 });
 
-// ✅ API Register (เฉพาะลูกค้า)
+// API Register (เฉพาะลูกค้า)
 router.post('/register', async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -63,7 +69,7 @@ router.post('/register', async (req, res) => {
     }
 });
 
-// ✅ API ตรวจสอบสถานะ Login
+// API ตรวจสอบสถานะ Login
 router.get("/me", async (req, res) => {
     try {
         const token = req.headers.authorization?.split(" ")[1]; // รับ Token จาก Header

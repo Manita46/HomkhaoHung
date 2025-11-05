@@ -64,12 +64,12 @@ export default function Navbar() {
           <Link href="/about" className="hover:text-gray-800">About</Link>
           <Link href="/contact" className="hover:text-gray-800">Contact</Link>
 
-          {/* ✅ แสดง "My Orders" เฉพาะลูกค้า (ไม่ใช่แอดมิน) */}
+          {/* แสดง "My Orders" เฉพาะลูกค้า (ไม่ใช่แอดมิน) */}
           {user && storedRole !== 'admin' && (
             <Link href="/orders" className="hover:text-gray-800">My Orders</Link>
           )}
 
-          {/* ✅ แสดง "Dashboard" ถ้าเป็นแอดมิน */}
+          {/* แสดง "Dashboard" ถ้าเป็นแอดมิน */}
           {user && storedRole === 'admin' && (
             <Link href="/admin/dashboard" className="hover:text-gray-800">Dashboard</Link>
           )}

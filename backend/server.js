@@ -10,8 +10,8 @@ const PORT = 5000;
 const pool = mysql.createPool({
     host: 'localhost', 
     user: 'root',  
-    password: '',
-    database: 'cafe_db',
+    password: '1234',
+    database: 'mydb',
     port: '3306'
   });
 

@@ -27,7 +27,7 @@ export default function LoginPage() {
 
       if (response.ok) {
         console.log("✅ Login Success:", data);
-        // 🔥 บันทึก Token & Role ใน Local Storage
+        // บันทึก Token & Role ใน Local Storage
         localStorage.setItem('token', data.token);
         localStorage.setItem('role', data.role);
         localStorage.setItem('user', JSON.stringify(data.user));

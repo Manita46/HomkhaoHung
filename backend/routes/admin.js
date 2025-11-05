@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const { prisma } = require('../utils');
 const router = express.Router();
 
-// ✅ ดึงข้อมูลแอดมิน (แค่ 1 คน)
+// ดึงข้อมูลแอดมิน 
 router.get('/', async (req, res) => {
     try {
         const admin = await prisma.admin.findFirst();
