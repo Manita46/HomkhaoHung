@@ -7,43 +7,42 @@ import { useCart } from '@/context/CartContext';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-
 export default function Navbar() {
   const [user, setUser] = useState(null);
-  const router = useRouter();
+  const [role, setRole] = useState(null);
+  const [isClient, setIsClient] = useState(false);
 
   const { cartCount } = useCart();
-  const [isClient, setIsClient] = useState(false);
-  const storedUser = localStorage.getItem('user');
-  const storedRole = localStorage.getItem('role');
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
 
+    const storedUser = localStorage.getItem("user");
+    const storedRole = localStorage.getItem("role");
 
     if (storedUser && storedUser !== "undefined") {
-      try {
-        const parsedUser = JSON.parse(storedUser);
-        if (storedRole) {
-          parsedUser.role = storedRole;
-        }
-        setUser(parsedUser);
-      } catch (error) {
-        console.error("❌ Error parsing user JSON:", error);
-        setUser(null);
-      }
+      setUser(JSON.parse(storedUser));
     } else {
       setUser(null);
     }
+
+    if (storedRole) {
+      setRole(storedRole.toUpperCase());   // ทำให้เป็น ADMIN เสมอ
+    }
+
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("role");
     setUser(null);
-    window.location.href = "/";
+    setRole(null);
+    router.push("/");
   };
+
+  if (!isClient) return null;
 
   return (
     <nav className="fixed top-0 left-0 w-full bg-white/70 backdrop-blur-md shadow-md z-50">
@@ -64,20 +63,30 @@ export default function Navbar() {
           <Link href="/about" className="hover:text-gray-800">About</Link>
           <Link href="/contact" className="hover:text-gray-800">Contact</Link>
 
-          {/* แสดง "My Orders" เฉพาะลูกค้า (ไม่ใช่แอดมิน) */}
-          {user && storedRole !== 'admin' && (
-            <Link href="/orders" className="hover:text-gray-800">My Orders</Link>
+          {/* Customer only */}
+          {user && role !== 'ADMIN' && (
+            <Link href="/orders" className="hover:text-gray-800">
+              My Orders
+            </Link>
           )}
 
-          {/* แสดง "Dashboard" ถ้าเป็นแอดมิน */}
-          {user && storedRole === 'admin' && (
-            <Link href="/admin/dashboard" className="hover:text-gray-800">Dashboard</Link>
+          {/* ADMIN ONLY */}
+          {user && role === 'ADMIN' && (
+            <>
+              <Link href="/admin/dashboard" className="hover:text-gray-800">
+                Dashboard
+              </Link>
+
+              <Link href="/admin/business_config" className="hover:text-gray-800">
+                Business Unit Config
+              </Link>
+            </>
           )}
         </div>
 
-        {/* Right Section: User & Cart */}
+        {/* Right menu */}
         <div className="flex items-center space-x-6">
-          {storedRole === 'admin' ? (
+          {role === 'ADMIN' ? (
             <div className="flex items-center space-x-4">
               <span className="font-semibold text-yellow-600">Admin</span>
               <button
@@ -106,10 +115,11 @@ export default function Navbar() {
             </Link>
           )}
 
-          {/* Cart Icon - Only show for non-admin users */}
-          {(!user || storedRole !== 'admin') && (
+          {/* Cart only for non-admin */}
+          {role !== 'ADMIN' && (
             <Link href="/cart" className="relative text-gray-800 hover:text-gray-600">
-              <FaShoppingCart size={24} aria-label="Shopping Cart" />
+              <FaShoppingCart size={24} />
+
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-500 text-white text-sm rounded-full w-5 h-5 flex items-center justify-center">
                   {cartCount}

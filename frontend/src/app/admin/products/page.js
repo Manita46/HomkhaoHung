@@ -8,6 +8,14 @@ export default function Products() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [productData, setProductData] = useState({ name: '', price: '', description: '', image: '', categoryId: '' });
 
+  // Mapping categoryId -> category name
+  const categoryMap = {
+    1: "Appetizers",
+    2: "Main Dishes",
+    3: "Dessert",
+    4: "Drinks",
+  };
+
   useEffect(() => {
     fetchProducts();
   }, []);
@@ -28,13 +36,13 @@ export default function Products() {
       ? `http://localhost:5000/api/products/${editingProduct.id}`
       : "http://localhost:5000/api/products";
 
-      const payload = {
-        name: productData.name?.trim() ?? "",
-        price: Number(productData.price ?? 0),
-        description: productData.description ?? "",
-        image: productData.image ?? "",
-        categoryId: Number(productData.categoryId ?? 0),
-      };
+    const payload = {
+      name: productData.name?.trim() ?? "",
+      price: Number(productData.price ?? 0),
+      description: productData.description ?? "",
+      image: productData.image ?? "",
+      categoryId: Number(productData.categoryId ?? 0),
+    };
 
     try {
       const response = await fetch(url, {
@@ -43,13 +51,13 @@ export default function Products() {
         body: JSON.stringify(payload),
       });
 
-      const json = await response.json(); 
+      const json = await response.json();
 
-    if (!response.ok) {
-      console.error("Update failed:", json);
-      alert(json?.error ?? "Update failed");
-      return;
-    }
+      if (!response.ok) {
+        console.error("Update failed:", json);
+        alert(json?.error ?? "Update failed");
+        return;
+      }
 
       await fetchProducts(true);
       setShowForm(false);
@@ -78,7 +86,7 @@ export default function Products() {
 
   return (
     <div className="container mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-6 text-gray-800">📦 Manage Products</h1>
+      <h1 className="text-4xl font-bold mb-6 text-gray-800">📦 Products</h1>
 
       <button
         className="flex items-center bg-[#d4a373] text-white py-2 px-6 rounded-lg hover:bg-[#b08968] mb-6 shadow-md transition"
@@ -105,12 +113,12 @@ export default function Products() {
               <tr key={product.id} className={`text-center ${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition`}>
                 <td className="p-4 font-semibold">{product.id}</td>
                 <td className="p-4">{product.name}</td>
-                <td className="p-4 text-green-600 font-bold">${product.price}</td>
+                <td className="p-4 text-green-600 font-bold">{product.price}฿</td>
                 <td className="p-4 text-gray-600">{product.description}</td>
                 <td className="p-4 flex justify-center">
-                  <img src={product.image} alt={product.name} className="w-16 h-16 object-cover rounded-lg shadow-md" />
+                  {product.image && <img src={product.image} alt={product.name} className="w-16 h-16 object-cover rounded-lg shadow-md" />}
                 </td>
-                <td className="p-4 text-gray-700">{product.categoryId}</td>
+                <td className="p-4 text-gray-700">{categoryMap[product.categoryId] ?? "Unknown"}</td>
                 <td className="p-4">
                   <button
                     onClick={() => {
@@ -165,8 +173,13 @@ export default function Products() {
             <input type="text" placeholder="Image URL" className="border p-2 mb-2 w-full"
               value={productData.image} onChange={(e) => setProductData({ ...productData, image: e.target.value })} />
 
-            <input type="number" placeholder="Category ID" className="border p-2 mb-4 w-full"
-              value={productData.categoryId} onChange={(e) => setProductData({ ...productData, categoryId: e.target.value })} />
+            <select className="border p-2 mb-4 w-full" value={productData.categoryId}
+              onChange={(e) => setProductData({ ...productData, categoryId: e.target.value })}>
+              <option value="">Select Category</option>
+              {Object.entries(categoryMap).map(([id, name]) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
 
             <div className="flex justify-end">
               <button onClick={handleSaveProduct} className="bg-green-500 text-white px-4 py-2 rounded mr-2">

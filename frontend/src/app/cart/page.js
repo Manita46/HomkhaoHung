@@ -9,7 +9,8 @@ import { useState } from 'react';
 export default function CartPage() {
   const router = useRouter();
   const { cartItems, removeFromCart, updateQuantity, totalPrice } = useCart();
-  const [errorMessage, setErrorMessage] = useState("");
+  const [notification, setNotification] = useState(""); // สำหรับ Pop-up
+  const [notificationType, setNotificationType] = useState("info"); // info | success | error
 
   if (!cartItems || !Array.isArray(cartItems)) {
     return <p className="text-center text-gray-600">Your cart is empty.</p>;
@@ -19,7 +20,8 @@ export default function CartPage() {
     const storedUser = localStorage.getItem("user");
 
     if (!storedUser) {
-      setErrorMessage("❌ Please Login before checkout!");
+      setNotification("❌ Please login before checkout!");
+      setNotificationType("error");
       return;
     }
 
@@ -28,29 +30,47 @@ export default function CartPage() {
       if (user) {
 
         if (cartItems.length === 0) {
-          alert("Your cart is empty!");
+          setNotification("❌ Your cart is empty!");
+          setNotificationType("error");
           return;
         }
-        router.push("/checkout");
+
+        setNotification("✅ Proceeding to checkout...");
+        setNotificationType("success");
+
+        setTimeout(() => {
+          router.push("/checkout");
+        }, 1000);
+
       } else {
         throw new Error("Invalid user data");
       }
     } catch (error) {
-
       console.error("❌ Error parsing user JSON:", error);
       localStorage.removeItem("user");
-      setErrorMessage("❌ Your session has expired. Please log in again.");
-      console.error("Error parsing user JSON:", error);
-      localStorage.removeItem("user");
-      router.push("/login");
+      setNotification("❌ Your session has expired. Please log in again.");
+      setNotificationType("error");
+      setTimeout(() => {
+        router.push("/login");
+      }, 1000);
+    }
+  };
+
+  const getNotificationColor = () => {
+    switch (notificationType) {
+      case "success": return "bg-green-500 text-white";
+      case "error": return "bg-red-500 text-white";
+      default: return "bg-blue-500 text-white";
     }
   };
 
   return (
     <div className="container mx-auto py-10 px-6">
-      {errorMessage && (
-        <div className="bg-red-100 text-red-700 border border-red-400 p-3 rounded-md mb-4 text-center">
-          {errorMessage}
+      {/* Pop-up Notification */}
+      {notification && (
+        <div className={`fixed top-4 right-4 px-4 py-2 rounded shadow-md ${getNotificationColor()} animate-fadeIn`}>
+          {notification}
+          <button onClick={() => setNotification("")} className="ml-2 font-bold">×</button>
         </div>
       )}
 
@@ -74,7 +94,7 @@ export default function CartPage() {
               <div className="w-1/3">
                 <h2 className="text-lg font-semibold">{item.name}</h2>
                 <p className="text-gray-600">
-                  ${typeof item.price === 'number' ? item.price.toFixed(2) : Number(item.price).toFixed(2)}
+                  {Number(item.price ?? 0).toLocaleString('th-TH')}฿
                 </p>
               </div>
 
@@ -102,9 +122,11 @@ export default function CartPage() {
             </div>
           ))}
 
-          {/* สรุปราคา */}
+          {/* Total Price */}
           <div className="text-right mt-6">
-            <h2 className="text-xl font-semibold">Total: ${totalPrice.toFixed(2)}</h2>
+            <h2 className="text-xl font-semibold">
+              Total: {Number(totalPrice ?? 0).toLocaleString('th-TH')}฿
+            </h2>
             <button
               className="mt-4 bg-[#d4a373] text-white py-2 px-6 rounded-lg hover:bg-[#b08968]"
               onClick={handleCheckout}>
