@@ -10,14 +10,14 @@ export default function Checkout() {
   const [customerName, setCustomerName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
-  const [deliveryMethod, setDeliveryMethod] = useState('dine-in'); 
+  const [deliveryMethod, setDeliveryMethod] = useState('dine-in');
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [cardNumber, setCardNumber] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
   const [cvv, setCvv] = useState('');
   const [totalPrice, setTotalPrice] = useState(0);
 
-  // Modal pop-up state
+  // Modal state
   const [modalMessage, setModalMessage] = useState('');
   const [modalType, setModalType] = useState('info'); // success | error | info
   const [showModal, setShowModal] = useState(false);
@@ -25,7 +25,7 @@ export default function Checkout() {
   const router = useRouter();
 
   useEffect(() => {
-    const calculatedTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const calculatedTotal = cartItems.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
     setTotalPrice(calculatedTotal);
   }, [cartItems]);
 
@@ -37,26 +37,12 @@ export default function Checkout() {
 
   const handleCheckout = async () => {
     const storedUser = localStorage.getItem("user");
-    if (!storedUser) return showModalPopup(
-      "❌ Please log in before placing an order.\n🛒 Start adding items to fill your cart and enjoy shopping!", 
-      "error"
-    );
+    if (!storedUser) return showModalPopup("❌ Please log in before placing an order!", "error");
 
     const user = JSON.parse(storedUser);
-    if (!user || !user.id) return showModalPopup(
-      "❌ Invalid user data. Please log in again.\nMake sure your session is active before proceeding.", 
-      "error"
-    );
-
-    if (cartItems.length === 0) return showModalPopup(
-      "❌ Your cart is empty!\n🛒 Start adding items to fill your cart and enjoy shopping!", 
-      "error"
-    );
-
-    if (!customerName || (!address && deliveryMethod === 'delivery') || !phone) return showModalPopup(
-      "❌ Please fill in all required fields.\nMake sure you complete all sections before submitting.", 
-      "error"
-    );
+    if (!user?.id) return showModalPopup("❌ Invalid user data. Please log in again.", "error");
+    if (cartItems.length === 0) return showModalPopup("❌ Your cart is empty!", "error");
+    if (!customerName || (!address && deliveryMethod === 'delivery') || !phone) return showModalPopup("❌ Please fill in all required fields.", "error");
 
     const orderData = {
       userId: user.id,
@@ -69,8 +55,8 @@ export default function Checkout() {
       deliveryMethod,
       orderItems: cartItems.map(item => ({
         productId: item.id,
-        quantity: item.quantity,
-        price: item.price
+        quantity: Number(item.quantity),
+        price: Number(item.price)
       }))
     };
 
@@ -82,65 +68,48 @@ export default function Checkout() {
       });
 
       if (response.ok) {
-        showModalPopup(
-          "✅ Order placed successfully!\n\nYour order is now being processed. You will receive a confirmation SMS shortly with the estimated delivery time. Thank you for shopping with us!",
-          "success"
-        );
+        showModalPopup("✅ Order placed successfully!", "success");
         clearCart();
         localStorage.removeItem('cartItems');
-
         setTimeout(() => router.push('/order-success'), 3000);
       } else {
-        showModalPopup(
-          "❌ Failed to place order!\n\nPlease check your internet connection or try again later.",
-          "error"
-        );
+        showModalPopup("❌ Failed to place order!", "error");
       }
     } catch (error) {
       console.error("❌ Error:", error);
-      showModalPopup(
-        "❌ Failed to place order!\n\nAn unexpected error occurred. Please try again or contact support if the problem persists.",
-        "error"
-      );
+      showModalPopup("❌ Failed to place order!", "error");
     }
   };
 
   const getModalColor = () => {
-    switch(modalType){
-      case 'success': return 'bg-green-500 text-white';
-      case 'error': return 'bg-red-500 text-white';
-      default: return 'bg-blue-500 text-white';
+    switch (modalType) {
+      case 'success': return 'text-green-600';
+      case 'error': return 'text-red-600';
+      default: return 'text-blue-600';
     }
   };
 
   return (
     <div className="max-w-3xl mx-auto my-10 bg-white p-8 rounded-lg shadow-lg relative">
-      {/* Modal Pop-up */}
+
+      {/* Minimal Modal Pop-up */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-          <div className="bg-white rounded-xl shadow-2xl w-[90%] max-w-md p-6 relative pointer-events-auto animate-fadeIn">
-            {/* Header */}
-            <div className={`${getModalColor()} rounded-t-lg p-3 text-center font-semibold text-lg`}>
-              {modalType === "success" ? "Success" : modalType === "error" ? "Error" : "Info"}
-            </div>
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-20">
+    <div className="relative bg-[#fef6f0] border border-[#8B5E3C] text-[#4B3F36] px-6 py-5 rounded-xl shadow-lg text-center max-w-sm w-full animate-fadeIn">
+      
+      {/* ข้อความ popup */}
+      <p className="text-sm md:text-base">{modalMessage}</p>
 
-            {/* Body */}
-            <div className="p-4 text-gray-800 whitespace-pre-line text-center text-sm">
-              {modalMessage}
-            </div>
-
-            {/* Close Button Bottom */}
-            <div className="flex justify-center mt-4">
-              <button
-                onClick={() => setShowModal(false)}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-6 py-2 rounded-lg"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ปุ่ม Close กลาง */}
+      <button
+        onClick={() => setShowModal(false)}
+        className="mt-4 bg-[#8B5E3C] hover:bg-[#6D4C31] text-white text-sm px-4 py-2 rounded-lg transition"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+)}
 
       <h2 className="text-3xl font-extrabold text-center text-gray-800 mb-6">Checkout</h2>
 
@@ -149,7 +118,7 @@ export default function Checkout() {
         <h3 className="font-semibold text-lg border-b pb-2 mb-3">🛒 Your Order</h3>
         {cartItems.map((item, index) => (
           <p key={index} className="text-gray-700 flex justify-between">
-            <span>{item.name} x {item.quantity}</span> 
+            <span>{item.name} x {item.quantity}</span>
             <span className="font-semibold">{(item.price * item.quantity).toLocaleString('th-TH')}฿</span>
           </p>
         ))}

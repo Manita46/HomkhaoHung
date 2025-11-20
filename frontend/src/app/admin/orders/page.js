@@ -79,7 +79,7 @@ export default function Orders() {
 
   return (
     <div className="container mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-6 text-gray-800">Manage Orders</h1>
+      <h1 className="text-4xl font-bold mb-6 text-gray-800">Orders</h1>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse bg-white shadow-lg rounded-lg overflow-hidden">
@@ -103,7 +103,7 @@ export default function Orders() {
                 <tr key={order.id} className={`text-center ${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition`}>
                   <td className="p-4 font-semibold">{order.id}</td>
                   <td className="p-4">{order.customerName ?? '-'}</td>
-                  <td className="p-4 text-green-600 font-bold">${order.totalPrice}</td>
+                  <td className="p-4 text-green-600 font-bold">{order.totalPrice}฿</td>
 
                   <td className="p-4">
                     <div className="mb-2">{getStatusBadge(order.status)}</div>
