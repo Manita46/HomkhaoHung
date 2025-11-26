@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FaTruck, FaClock, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
+import { FaTruck, FaClock, FaCheckCircle, FaTimesCircle, FaBoxOpen } from "react-icons/fa";
 
 const STATUS_OPTIONS = ['PENDING', 'SHIPPED', 'COMPLETED', 'CANCELED'];
 
@@ -87,7 +87,7 @@ export default function Orders() {
             <tr className="bg-[#d4a373] text-white text-lg">
               <th className="p-4">ID</th>
               <th className="p-4">Customer</th>
-              <th className="p-4">Total</th>
+              <th className="p-4">Items & Total</th>
               <th className="p-4">Status</th>
               <th className="p-4">Shipping</th>
             </tr>
@@ -95,16 +95,34 @@ export default function Orders() {
 
           <tbody>
             {loading ? (
-              <tr><td className="p-6 text-center text-gray-500" colSpan={5}>Loading...</td></tr>
+              <tr>
+                <td className="p-6 text-center text-gray-500" colSpan={5}>Loading...</td>
+              </tr>
             ) : orders.length === 0 ? (
-              <tr><td className="p-6 text-center text-gray-500" colSpan={5}>No orders.</td></tr>
+              <tr>
+                <td className="p-6 text-center text-gray-500" colSpan={5}>No orders.</td>
+              </tr>
             ) : (
               orders.map((order, index) => (
-                <tr key={order.id} className={`text-center ${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition`}>
+                <tr
+                  key={order.id}
+                  className={`text-left ${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition`}
+                >
                   <td className="p-4 font-semibold">{order.id}</td>
                   <td className="p-4">{order.customerName ?? '-'}</td>
-                  <td className="p-4 text-green-600 font-bold">{order.totalPrice}฿</td>
-
+                  <td className="p-4">
+                    <ul className="mb-2">
+                      {order.orderitem.map(item => (
+                        <li key={item.id} className="flex items-center gap-2">
+                          <FaBoxOpen className="text-gray-500" />
+                          {item.product?.name ?? '-'} × {item.quantity} = {( (item.product?.price ?? 0) * item.quantity ).toLocaleString('th-TH')}฿
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="font-bold text-green-600">
+                      Total: {order.orderitem.reduce((sum, item) => sum + ((item.product?.price ?? 0) * item.quantity), 0).toLocaleString('th-TH')}฿
+                    </p>
+                  </td>
                   <td className="p-4">
                     <div className="mb-2">{getStatusBadge(order.status)}</div>
                     <select
@@ -118,7 +136,6 @@ export default function Orders() {
                       ))}
                     </select>
                   </td>
-
                   <td className="p-4">{order.deliveryMethod ?? '-'}</td>
                 </tr>
               ))

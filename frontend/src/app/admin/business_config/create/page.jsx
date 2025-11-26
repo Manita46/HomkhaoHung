@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 
-export default function BUFormCafe() {
+export default function BUForm() {
   const [businessUnit, setBusinessUnit] = useState("");
   const [dc, setDc] = useState("");
   const [sapCode, setSapCode] = useState("");
@@ -19,26 +19,47 @@ export default function BUFormCafe() {
   const [hubAvailable, setHubAvailable] = useState(false);
   const [firstShipment, setFirstShipment] = useState(false);
 
+  const [errors, setErrors] = useState({});
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const payload = {
-      businessUnit,
-      dc,
-      sapCode,
-      vehicleGroup,
-      productType,
-      remark,
-      orderTemplate,
-      defaultIncludeCustomer,
-      defaultIncludeNotes,
-      allSubcontractors,
-      selectedSubcontractor,
-      newJob,
-      hubAvailable,
-      firstShipment,
-    };
-    console.log("Form Submitted:", payload);
+
+    const newErrors = {};
+    if (!businessUnit) newErrors.businessUnit = "Please fill in Business Unit Code";
+    if (!dc) newErrors.dc = "Please fill in DC";
+    if (!sapCode) newErrors.sapCode = "Please fill in Customer SAP Code";
+    if (!vehicleGroup) newErrors.vehicleGroup = "Please select Vehicle Group";
+    if (!productType) newErrors.productType = "Please select Product Type";
+    if (!orderTemplate) newErrors.orderTemplate = "Please select Order Template";
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      const payload = {
+        businessUnit,
+        dc,
+        sapCode,
+        vehicleGroup,
+        productType,
+        remark,
+        orderTemplate,
+        defaultIncludeCustomer,
+        defaultIncludeNotes,
+        allSubcontractors,
+        selectedSubcontractor,
+        newJob,
+        hubAvailable,
+        firstShipment,
+      };
+      console.log("Form Submitted:", payload);
+      alert("Form submitted successfully!");
+    }
   };
+
+  const inputClass = (field) =>
+    `w-full border p-2 rounded-lg focus:ring-2 ${
+      errors[field] ? "border-red-500 focus:ring-red-400" : "border-[#d8c7b2] focus:ring-[#c4a484]"
+    } bg-[#fdfbf7]`;
 
   return (
     <div className="p-4 sm:p-6 md:p-10 bg-[#faf7f2] min-h-screen font-[Inter] flex justify-center">
@@ -47,7 +68,7 @@ export default function BUFormCafe() {
           Business Unit Config Form
         </h1>
 
-        <form className="space-y-6 sm:space-y-8" onSubmit={handleSubmit}>
+        <form className="space-y-6 sm:space-y-8" onSubmit={handleSubmit} noValidate>
           {/* ================== BASIC INFO ================== */}
           <div className="bg-white shadow-lg rounded-2xl p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 border border-[#e8e0d4]">
             <div>
@@ -58,9 +79,9 @@ export default function BUFormCafe() {
                 type="text"
                 value={businessUnit}
                 onChange={(e) => setBusinessUnit(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg focus:ring-2 focus:ring-[#c4a484] bg-[#fdfbf7]"
-                required
+                className={inputClass("businessUnit")}
               />
+              {errors.businessUnit && <p className="text-red-500 text-sm mt-1">{errors.businessUnit}</p>}
             </div>
 
             <div>
@@ -71,9 +92,9 @@ export default function BUFormCafe() {
                 type="text"
                 value={dc}
                 onChange={(e) => setDc(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg focus:ring-2 focus:ring-[#c4a484] bg-[#fdfbf7]"
-                required
+                className={inputClass("dc")}
               />
+              {errors.dc && <p className="text-red-500 text-sm mt-1">{errors.dc}</p>}
             </div>
 
             <div>
@@ -84,8 +105,9 @@ export default function BUFormCafe() {
                 type="text"
                 value={sapCode}
                 onChange={(e) => setSapCode(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg focus:ring-2 focus:ring-[#c4a484] bg-[#fdfbf7]"
+                className={inputClass("sapCode")}
               />
+              {errors.sapCode && <p className="text-red-500 text-sm mt-1">{errors.sapCode}</p>}
             </div>
 
             <div>
@@ -95,7 +117,7 @@ export default function BUFormCafe() {
               <select
                 value={vehicleGroup}
                 onChange={(e) => setVehicleGroup(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg bg-[#fdfbf7] focus:ring-2 focus:ring-[#c4a484]"
+                className={inputClass("vehicleGroup")}
               >
                 <option value="">Select</option>
                 <option value="Motorbike">Motorbike</option>
@@ -103,6 +125,7 @@ export default function BUFormCafe() {
                 <option value="Car">Car</option>
                 <option value="Van">Van</option>
               </select>
+              {errors.vehicleGroup && <p className="text-red-500 text-sm mt-1">{errors.vehicleGroup}</p>}
             </div>
 
             <div>
@@ -112,7 +135,7 @@ export default function BUFormCafe() {
               <select
                 value={productType}
                 onChange={(e) => setProductType(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg focus:ring-2 focus:ring-[#c4a484] bg-[#fdfbf7]"
+                className={inputClass("productType")}
               >
                 <option value="">Select</option>
                 <option value="Coffee">Appetizers</option>
@@ -120,6 +143,7 @@ export default function BUFormCafe() {
                 <option value="Bakery">Dessert</option>
                 <option value="Dessert">Drinks</option>
               </select>
+              {errors.productType && <p className="text-red-500 text-sm mt-1">{errors.productType}</p>}
             </div>
 
             <div className="md:col-span-2 lg:col-span-3">
@@ -128,7 +152,7 @@ export default function BUFormCafe() {
                 type="text"
                 value={remark}
                 onChange={(e) => setRemark(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg focus:ring-2 focus:ring-[#c4a484] bg-[#fdfbf7]"
+                className={inputClass("remark")}
               />
             </div>
           </div>
@@ -142,18 +166,18 @@ export default function BUFormCafe() {
               <select
                 value={orderTemplate}
                 onChange={(e) => setOrderTemplate(e.target.value)}
-                className="w-full border border-[#d8c7b2] p-2 rounded-lg bg-[#fdfbf7] focus:ring-2 focus:ring-[#c4a484]"
+                className={inputClass("orderTemplate")}
               >
                 <option value="">Select Template</option>
                 <option value="Dine-In">Dine-In</option>
                 <option value="Takeaway">Takeaway</option>
                 <option value="Delivery">Delivery</option>
               </select>
+              {errors.orderTemplate && <p className="text-red-500 text-sm mt-1">{errors.orderTemplate}</p>}
             </div>
 
             <div className="mt-2 md:mt-0">
               <h3 className="font-semibold text-[#3b2f2f] mb-2">Default Order Info</h3>
-
               <div className="flex flex-wrap gap-6">
                 <label className="flex items-center gap-2 text-[#4a3b2e]">
                   <input

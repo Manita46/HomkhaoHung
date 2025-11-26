@@ -13,7 +13,6 @@ export default function BUList() {
   const handleDelete = (id) => {
     if (confirm("Are you sure you want to delete this BU?")) {
       console.log("Deleted BU with id:", id);
-      // ในจริงจะเรียก API ลบ
     }
   };
 
