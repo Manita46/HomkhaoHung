@@ -8,6 +8,14 @@ export default function Products() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [productData, setProductData] = useState({ name: '', price: '', description: '', image: '', categoryId: '' });
 
+  // Mapping categoryId -> category name
+  const categoryMap = {
+    1: "Appetizers",
+    2: "Main Dishes",
+    3: "Dessert",
+    4: "Drinks",
+  };
+
   useEffect(() => {
     fetchProducts();
   }, []);
@@ -28,13 +36,13 @@ export default function Products() {
       ? `http://localhost:5000/api/products/${editingProduct.id}`
       : "http://localhost:5000/api/products";
 
-      const payload = {
-        name: productData.name?.trim() ?? "",
-        price: Number(productData.price ?? 0),
-        description: productData.description ?? "",
-        image: productData.image ?? "",
-        categoryId: Number(productData.categoryId ?? 0),
-      };
+    const payload = {
+      name: productData.name?.trim() ?? "",
+      price: Number(productData.price ?? 0),
+      description: productData.description ?? "",
+      image: productData.image ?? "",
+      categoryId: Number(productData.categoryId ?? 0),
+    };
 
     try {
       const response = await fetch(url, {
@@ -43,15 +51,15 @@ export default function Products() {
         body: JSON.stringify(payload),
       });
 
-      const json = await response.json(); 
+      const json = await response.json();
 
-    if (!response.ok) {
-      console.error("Update failed:", json);
-      alert(json?.error ?? "Update failed");
-      return;
-    }
+      if (!response.ok) {
+        console.error("Update failed:", json);
+        alert(json?.error ?? "Update failed");
+        return;
+      }
 
-      await fetchProducts(true);
+      await fetchProducts();
       setShowForm(false);
       setEditingProduct(null);
       setProductData({ name: "", price: "", description: "", image: "", categoryId: "" });
@@ -78,17 +86,22 @@ export default function Products() {
 
   return (
     <div className="container mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-6 text-gray-800">📦 Manage Products</h1>
+      <h1 className="text-4xl font-bold mb-6 text-gray-800">📦 Products</h1>
 
       <button
         className="flex items-center bg-[#d4a373] text-white py-2 px-6 rounded-lg hover:bg-[#b08968] mb-6 shadow-md transition"
-        onClick={() => { setShowForm(true); setEditingProduct(null); setProductData({ name: '', price: '', description: '', image: '', categoryId: '' }); }}
+        onClick={() => {
+          setShowForm(true);
+          setEditingProduct(null);
+          setProductData({ name: '', price: '', description: '', image: '', categoryId: '' });
+        }}
       >
         <FaPlus className="mr-2" /> Add Product
       </button>
 
-      <div className="overflow-x-auto max-h-[650px] overflow-y-auto border rounded-lg shadow-md">
-        <table className="w-full border-collapse bg-white rounded-lg overflow-hidden">
+      {/* Table */}
+      <div className="overflow-x-auto w-full">
+        <table className="w-full border-collapse bg-white rounded-lg shadow-md">
           <thead>
             <tr className="bg-[#d4a373] text-white text-lg">
               <th className="p-4">ID</th>
@@ -104,14 +117,14 @@ export default function Products() {
             {products.map((product, index) => (
               <tr key={product.id} className={`text-center ${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition`}>
                 <td className="p-4 font-semibold">{product.id}</td>
-                <td className="p-4">{product.name}</td>
-                <td className="p-4 text-green-600 font-bold">${product.price}</td>
-                <td className="p-4 text-gray-600">{product.description}</td>
+                <td className="p-4 break-words">{product.name}</td>
+                <td className="p-4 text-green-600 font-bold">{Number(product.price).toLocaleString('th-TH')}฿</td>
+                <td className="p-4 text-gray-600 break-words">{product.description}</td>
                 <td className="p-4 flex justify-center">
-                  <img src={product.image} alt={product.name} className="w-16 h-16 object-cover rounded-lg shadow-md" />
+                  {product.image && <img src={product.image} alt={product.name} className="w-16 h-16 object-cover rounded-lg shadow-md" />}
                 </td>
-                <td className="p-4 text-gray-700">{product.categoryId}</td>
-                <td className="p-4">
+                <td className="p-4 text-gray-700">{categoryMap[product.categoryId] ?? "Unknown"}</td>
+                <td className="p-4 flex justify-center gap-2">
                   <button
                     onClick={() => {
                       setShowForm(true);
@@ -125,12 +138,12 @@ export default function Products() {
                         categoryId: String(product.categoryId ?? ""),
                       });
                     }}
-                    className="text-blue-600 hover:text-blue-800 transition mx-2"
+                    className="text-blue-600 hover:text-blue-800 transition"
                   >
                     <FaEdit size={20} />
                   </button>
                   <button
-                    className="text-red-600 hover:text-red-800 transition mx-2"
+                    className="text-red-600 hover:text-red-800 transition"
                     onClick={() => handleDelete(product.id)}
                   >
                     <FaTrash size={20} />
@@ -142,10 +155,10 @@ export default function Products() {
         </table>
       </div>
 
-      {/* ✅ Modal Add/Edit Product */}
+      {/* Modal Add/Edit Product */}
       {showForm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold">{editingProduct ? "Edit Product" : "Add Product"}</h2>
               <button onClick={() => setShowForm(false)} className="text-gray-600 hover:text-gray-800">
@@ -165,11 +178,16 @@ export default function Products() {
             <input type="text" placeholder="Image URL" className="border p-2 mb-2 w-full"
               value={productData.image} onChange={(e) => setProductData({ ...productData, image: e.target.value })} />
 
-            <input type="number" placeholder="Category ID" className="border p-2 mb-4 w-full"
-              value={productData.categoryId} onChange={(e) => setProductData({ ...productData, categoryId: e.target.value })} />
+            <select className="border p-2 mb-4 w-full" value={productData.categoryId}
+              onChange={(e) => setProductData({ ...productData, categoryId: e.target.value })}>
+              <option value="">Select Category</option>
+              {Object.entries(categoryMap).map(([id, name]) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
 
-            <div className="flex justify-end">
-              <button onClick={handleSaveProduct} className="bg-green-500 text-white px-4 py-2 rounded mr-2">
+            <div className="flex justify-end gap-2">
+              <button onClick={handleSaveProduct} className="bg-green-500 text-white px-4 py-2 rounded">
                 {editingProduct ? "Update" : "Save"}
               </button>
               <button onClick={() => setShowForm(false)} className="bg-red-500 text-white px-4 py-2 rounded">
